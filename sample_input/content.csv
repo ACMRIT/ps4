@@ -1,0 +1,3 @@
+content_id,creator_id,content_type,created_timestamp,time_sensitivity
+101,1,SHORT,9,High
+102,25,LONG,18,Medium

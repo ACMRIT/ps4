@@ -1,0 +1,7 @@
+creator_id,platform,content_type,time_slot,avg_engagement
+1,Instagram,SHORT,9,0.90
+1,Instagram,SHORT,10,1.10
+1,YouTube,SHORT,9,0.70
+25,Instagram,LONG,18,1.25
+25,YouTube,LONG,18,1.40
+25,YouTube,LONG,19,1.35
