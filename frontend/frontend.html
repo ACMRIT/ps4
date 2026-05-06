@@ -266,9 +266,7 @@
       <div class="nav-links" id="sidebar-nav">
         <div class="nav-item active" data-target="view-dashboard">Live Dashboard</div>
         <div class="nav-item" data-target="view-analytics">Content Analytics</div>
-        <div class="nav-item" data-target="view-predictor">Audience Predictor</div>
-        <div class="nav-item" data-target="view-trends">Trend Analysis</div>
-        <div class="nav-item" data-target="view-settings">Optimization Settings</div>
+        
       </div>
 
       <div class="sidebar-stats">
@@ -344,7 +342,29 @@
               <table>
                 <thead><tr><th>Content ID</th><th>Creator Target</th><th>Format</th><th>Sensitivity</th><th>Action</th></tr></thead>
                   <tbody id="pipeline-body">
+                        <div class="table-container">
 
+                            <table>
+
+                                <thead>
+
+                                    <tr>
+                                        <th>CONTENT ID</th>
+                                        <th>CREATOR TARGET</th>
+                                        <th>FORMAT</th>
+                                        <th>SENSITIVITY</th>
+                                        <th>ACTION</th>
+                                    </tr>
+
+                                </thead>
+
+                                <tbody id="pipeline-body">
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
                   </tbody>
               </table>
             </div>
@@ -376,7 +396,7 @@
             </div>
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-              <button class="btn btn-primary" onclick="triggerAction('Publishing directly to platform...')">PUBLISH</button>
+              <button id="generate-btn" class="primary-btn">GENERATE STRATEGY</button>
               <button class="btn btn-secondary" onclick="triggerAction('Adding to auto-queue...')">QUEUE</button>
             </div>
           </div>
@@ -680,177 +700,234 @@
   
       <script>
 
-                // ==========================================
-                // LOAD ANALYTICS
-                // ==========================================
+        // ==========================================
+        // LOAD ANALYTICS
+        // ==========================================
 
-                async function loadAnalytics() {
+        async function loadAnalytics() {
 
-                    try {
+            try {
 
-                        const response = await fetch(
-                            "http://127.0.0.1:8000/analytics"
-                        );
+                const response = await fetch(
+                    "http://127.0.0.1:8000/analytics"
+                );
 
-                        const data = await response.json();
+                const data = await response.json();
 
-                        document.getElementById(
-                            "total-posts"
-                        ).innerText = data.total_posts;
+                document.getElementById(
+                    "total-posts"
+                ).innerText = data.total_posts;
 
-                        document.getElementById(
-                            "high-posts"
-                        ).innerText =
-                            data.high_sensitivity_posts;
+                document.getElementById(
+                    "high-posts"
+                ).innerText =
+                    data.high_sensitivity_posts;
 
-                        document.getElementById(
-                            "short-posts"
-                        ).innerText =
-                            data.short_posts;
+                document.getElementById(
+                    "short-posts"
+                ).innerText =
+                    data.short_posts;
 
-                        document.getElementById(
-                            "long-posts"
-                        ).innerText =
-                            data.long_posts;
+                document.getElementById(
+                    "long-posts"
+                ).innerText =
+                    data.long_posts;
 
+            }
+
+            catch (error) {
+
+                console.log(
+                    "Analytics API Error:",
+                    error
+                );
+            }
+        }
+
+        // ==========================================
+        // LOAD CONTENT PIPELINE
+        // ==========================================
+
+        async function loadPipeline() {
+
+            try {
+
+                const response = await fetch(
+                    "http://127.0.0.1:8000/content-pipeline"
+                );
+
+                const data = await response.json();
+
+                const tableBody =
+                    document.getElementById(
+                        "pipeline-body"
+                    );
+
+                tableBody.innerHTML = "";
+
+                data.forEach(item => {
+
+                    const formatClass =
+                        item.content_type === "SHORT"
+                        ? "badge-short"
+                        : "badge-long";
+
+                    let sensitivityClass = "";
+
+                    if (
+                        item.time_sensitivity === "HIGH"
+                    ) {
+
+                        sensitivityClass =
+                            "badge-high";
                     }
 
-                    catch (error) {
+                    else if (
+                        item.time_sensitivity === "MEDIUM"
+                    ) {
 
-                        console.log(
-                            "Analytics API Error:",
-                            error
-                        );
-                    }
-                }
-
-                // ==========================================
-                // LOAD CONTENT PIPELINE
-                // ==========================================
-
-                async function loadPipeline() {
-
-                    try {
-
-                        const response = await fetch(
-                            "http://127.0.0.1:8000/content-pipeline"
-                        );
-
-                        const data = await response.json();
-
-                        console.log(data);
-
-                        const tableBody =
-                            document.getElementById(
-                                "pipeline-body"
-                            );
-
-                        tableBody.innerHTML = "";
-
-                        data.forEach(item => {
-
-                            const formatClass =
-                                item.content_type === "SHORT"
-                                ? "badge-short"
-                                : "badge-long";
-
-                            let sensitivityClass = "";
-
-                            if (
-                                item.time_sensitivity === "HIGH"
-                            ) {
-
-                                sensitivityClass =
-                                    "badge-high";
-                            }
-
-                            else if (
-                                item.time_sensitivity === "MEDIUM"
-                            ) {
-
-                                sensitivityClass =
-                                    "badge-med";
-                            }
-
-                            else {
-
-                                sensitivityClass =
-                                    "badge-low";
-                            }
-
-                            const actionButton =
-
-                                item.action === "POST_NOW"
-
-                                ? `
-                                    <button class="btn-action btn-action-post">
-                                        POST NOW
-                                    </button>
-                                `
-
-                                : `
-                                    <button class="btn-action btn-action-schedule">
-                                        SCHEDULE
-                                    </button>
-                                `;
-
-                            const row = `
-
-                                <tr>
-
-                                    <td>
-                                        POST-${item.content_id}
-                                    </td>
-
-                                    <td>
-                                        Creator ${item.creator_id}
-                                    </td>
-
-                                    <td>
-                                        <span class="badge ${formatClass}">
-                                            ${item.content_type}
-                                        </span>
-                                    </td>
-
-                                    <td>
-                                        <span class="badge ${sensitivityClass}">
-                                            ${item.time_sensitivity}
-                                        </span>
-                                    </td>
-
-                                    <td>
-                                        ${actionButton}
-                                    </td>
-
-                                </tr>
-                            `;
-
-                            tableBody.innerHTML += row;
-                        });
-
+                        sensitivityClass =
+                            "badge-med";
                     }
 
-                    catch (error) {
+                    else {
 
-                        console.log(
-                            "Pipeline API Error:",
-                            error
-                        );
+                        sensitivityClass =
+                            "badge-low";
                     }
-                }
 
-                // ==========================================
-                // START EVERYTHING
-                // ==========================================
+                    const actionButton =
 
-                window.onload = () => {
+                        item.action === "POST_NOW"
 
-                    loadAnalytics();
+                        ? `
+                            <button class="btn-action btn-action-post">
+                                POST NOW
+                            </button>
+                        `
 
-                    loadPipeline();
-                };
+                        : `
+                            <button class="btn-action btn-action-schedule">
+                                SCHEDULE
+                            </button>
+                        `;
 
-       </script>
+                    const row = `
+
+                        <tr>
+
+                            <td>
+                                POST-${item.content_id}
+                            </td>
+
+                            <td>
+                                Creator ${item.creator_id}
+                            </td>
+
+                            <td>
+                                <span class="badge ${formatClass}">
+                                    ${item.content_type}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="badge ${sensitivityClass}">
+                                    ${item.time_sensitivity}
+                                </span>
+                            </td>
+
+                            <td>
+                                ${actionButton}
+                            </td>
+
+                        </tr>
+                    `;
+
+                    tableBody.innerHTML += row;
+                });
+
+            }
+
+            catch (error) {
+
+                console.log(
+                    "Pipeline API Error:",
+                    error
+                );
+            }
+        }
+
+        // ==========================================
+        // GENERATE AI STRATEGY
+        // ==========================================
+
+        async function generateStrategy() {
+
+            try {
+
+                const sensitivity =
+                    document.getElementById(
+                        "sensitivity-select"
+                    ).value;
+
+                const response = await fetch(
+
+                    `http://127.0.0.1:8000/recommend?creator_id=1&content_type=LONG&created_timestamp=10&time_sensitivity=${sensitivity}`
+
+                );
+
+                const data = await response.json();
+
+                console.log(data);
+
+                const reasonsContainer =
+                    document.getElementById(
+                        "recommendation-reasons"
+                    );
+
+                reasonsContainer.innerHTML = "";
+
+                data.reasons.forEach(reason => {
+
+                    reasonsContainer.innerHTML += `
+
+                        <li>
+                            ✅ ${reason}
+                        </li>
+
+                    `;
+                });
+
+            }
+
+            catch(error) {
+
+                console.log(
+                    "Recommendation Error:",
+                    error
+                );
+            }
+        }
+
+        // ==========================================
+        // INITIALIZE EVERYTHING
+        // ==========================================
+
+        window.onload = () => {
+
+            loadAnalytics();
+
+            loadPipeline();
+
+            document.getElementById(
+                "generate-btn"
+            ).addEventListener(
+                "click",
+                generateStrategy
+            );
+        };
+
+      </script>
       
 
   
