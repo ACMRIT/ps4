@@ -42,9 +42,7 @@ export default function MetricsCards({ metrics }) {
         <div>
           <p className="text-sm text-gray-400">Top Platform</p>
           <p className="text-2xl font-bold">
-            {metrics.platform_distribution?.Instagram > metrics.platform_distribution?.YouTube 
-              ? 'Instagram' 
-              : 'YouTube'}
+            {Object.entries(metrics.platform_distribution).reduce((a, b) => a[1] > b[1] ? a : b)[0]}
           </p>
         </div>
       </div>

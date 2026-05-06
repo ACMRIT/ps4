@@ -20,10 +20,10 @@ export default function UploadPanel({ onUpload, loading }) {
       return;
     }
     const formData = new FormData();
-    formData.append('content.csv', files.content);
-    formData.append('creators.csv', files.creators);
-    formData.append('historical_engagement.csv', files.historical);
-    formData.append('platform_activity.csv', files.platform);
+    formData.append('content_file', files.content);
+    formData.append('creators_file', files.creators);
+    formData.append('historical_engagement_file', files.historical);
+    formData.append('platform_activity_file', files.platform);
     
     onUpload(formData);
   };

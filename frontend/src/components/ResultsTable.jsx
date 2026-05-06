@@ -24,7 +24,12 @@ export default function ResultsTable({ recommendations }) {
               <tr key={i} className="hover:bg-gray-800/30 transition-colors">
                 <td className="p-4">{rec.content_id}</td>
                 <td className="p-4">
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${rec.platform === 'Instagram' ? 'bg-pink-500/20 text-pink-400' : 'bg-red-500/20 text-red-400'}`}>
+                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                    rec.platform === 'Instagram' ? 'bg-pink-500/20 text-pink-400' :
+                    rec.platform === 'YouTube' ? 'bg-red-500/20 text-red-400' :
+                    rec.platform === 'TikTok' ? 'bg-slate-500/20 text-slate-400' :
+                    'bg-gray-500/20 text-gray-400'
+                  }`}>
                     {rec.platform}
                   </span>
                 </td>

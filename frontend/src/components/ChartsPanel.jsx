@@ -3,11 +3,20 @@ import { Pie, Bar, Doughnut } from 'react-chartjs-2';
 export default function ChartsPanel({ metrics, recommendations }) {
   if (!metrics || !recommendations) return null;
 
+  const platformColors = {
+    Instagram: '#c13584',
+    YouTube: '#ff0000',
+    TikTok: '#25f4ee',
+    Twitter: '#1DA1F2',
+    LinkedIn: '#0077b5',
+    Snapchat: '#FFFC00'
+  };
+
   const platformData = {
-    labels: ['Instagram', 'YouTube'],
+    labels: Object.keys(metrics.platform_distribution),
     datasets: [{
-      data: [metrics.platform_distribution.Instagram, metrics.platform_distribution.YouTube],
-      backgroundColor: ['#c13584', '#ff0000'],
+      data: Object.values(metrics.platform_distribution),
+      backgroundColor: Object.keys(metrics.platform_distribution).map(p => platformColors[p] || '#9ca3af'),
       borderWidth: 0,
     }]
   };
